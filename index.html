@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131d39">
+  <meta name="description" content="Демонстрационный интерфейс оценки покрытия промышленного комплекса на вымышленных данных.">
+  <title>ПКО БПЛА — входные данные</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='none' stroke='%23785af8' stroke-width='4' stroke-linejoin='round' stroke-linecap='round' d='M3 14 20 4l17 10-17 10L3 14Zm0 8 17 10 17-10M3 30l17 10 17-10' transform='translate(2 0) scale(.9)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" aria-label="Разделы">
+      <a class="brand" href="#inputs" aria-label="ПКО БПЛА — входные данные">
+        <svg class="brand-mark" viewBox="0 0 64 62" aria-hidden="true">
+          <defs><linearGradient id="logo-gradient" x2=".8" y2="1"><stop stop-color="#a08cff"/><stop offset="1" stop-color="#6947ff"/></linearGradient></defs>
+          <path d="M6 18 32 3l26 15-26 15L6 18Zm0 13 26 15 26-15M6 44l26 15 26-15" fill="none" stroke="url(#logo-gradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5"/>
+        </svg>
+        <div><strong>ПКО БПЛА</strong><span>Оценка уязвимости<br>промышленного объекта</span></div>
+      </a>
+      <nav class="navigation" id="navigation" aria-label="Основная навигация"></nav>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" type="button" data-action="mobile-menu" aria-label="Меню" aria-expanded="false"></button>
+        <div class="project-control">
+          <label for="project-select">Проект:</label>
+          <div class="select-shell"><select id="project-select"></select><span class="select-icon" aria-hidden="true"></span></div>
+        </div>
+        <div class="header-actions" id="header-actions"></div>
+        <div id="header-popover" class="header-popover" hidden></div>
+      </header>
+      <main id="screen" class="screen" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="detail-dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="message" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
