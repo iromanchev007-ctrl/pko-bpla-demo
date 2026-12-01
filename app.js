@@ -317,7 +317,9 @@ function renderResults() {
     { icon: "calculator", label: "Расчёт зон покрытия" },
     { icon: "layers", label: "Формирование результатов" }
   ];
-  return `${heading(pages.results.title, button("Экспорт отчёта (PDF)", "save-report", "download"), "results-heading")}
+  const reportFile = `report-${state.project}.pdf`;
+  const reportLink = `<a class="primary-button" href="./reports/${reportFile}" download="${reportFile}">${icon("download")}<span>Скачать отчёт (PDF)</span></a>`;
+  return `${heading(pages.results.title, reportLink, "results-heading")}
     <div class="results-grid">
       <section class="panel results-card"><h2>Итоговая карта покрытия</h2>${miniMap("proposed", "Итоговая карта демонстрационного покрытия")}</section>
       <section class="panel results-card">
@@ -862,82 +864,6 @@ function saveJournal() {
   notify("Журнал сохранён в CSV");
 }
 
-function pdfFromJpeg(jpeg, width, height) {
-  const text = new TextEncoder();
-  const chunks = [];
-  const offsets = [0];
-  let size = 0;
-  function append(value) {
-    const bytes = typeof value === "string" ? text.encode(value) : value;
-    chunks.push(bytes);
-    size += bytes.length;
-  }
-  function object(content) {
-    offsets.push(size);
-    append(`${offsets.length - 1} 0 obj\n`);
-    content.forEach(append);
-    append("\nendobj\n");
-  }
-  const draw = "q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ\n";
-  append("%PDF-1.4\n");
-  object(["<< /Type /Catalog /Pages 2 0 R >>"]);
-  object(["<< /Type /Pages /Kids [3 0 R] /Count 1 >>"]);
-  object(["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>"]);
-  object([`<< /Length ${draw.length} >>\nstream\n${draw}endstream`]);
-  object([`<< /Type /XObject /Subtype /Image /Width ${width} /Height ${height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`, jpeg, "\nendstream"]);
-  const crossReference = size;
-  append(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
-  offsets.slice(1).forEach(offset => append(`${String(offset).padStart(10, "0")} 00000 n \n`));
-  append(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${crossReference}\n%%EOF\n`);
-  return new Blob(chunks, { type: "application/pdf" });
-}
-
-async function saveReport() {
-  const key = state.project;
-  const selected = project();
-  const mapImage = await exportMapCanvas("proposed", selected.variant);
-  const canvas = createCanvas(1190, 1684);
-  const context = canvas.getContext("2d");
-  const text = (value, x, y, size, weight = 500, color = "#161931") => {
-    context.fillStyle = color;
-    context.font = `${weight} ${size}px Arial, sans-serif`;
-    context.fillText(value, x, y);
-  };
-  context.fillStyle = "#f7f7fe";
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.fillStyle = "#151e38";
-  context.fillRect(0, 0, canvas.width, 146);
-  text("ПКО БПЛА", 66, 88, 46, 700, "#ffffff");
-  text("Демонстрационный отчёт", 710, 87, 28, 500, "#e7dcff");
-  text("Результаты оценки покрытия", 66, 218, 54, 700);
-  text(selected.name, 66, 269, 32);
-  context.drawImage(mapImage, 66, 310, 1058, 645);
-
-  text("Сравнение конфигураций", 66, 1026, 40, 700);
-  text("Текущая", 672, 1084, 26, 700);
-  text("Предлагаемая", 865, 1084, 26, 700);
-  legend.forEach((item, index) => {
-    const y = 1133 + index * 56;
-    context.fillStyle = item.color;
-    context.fillRect(66, y - 21, 24, 24);
-    text(item.title, 107, y, 29);
-    text(`${selected.current[index]}%`, 672, y, 29);
-    text(`${selected.proposed[index]}%`, 865, y, 29, 700, "#187444");
-  });
-  text("Демонстрационный журнал", 66, 1322, 40, 700);
-  journal.forEach((event, index) => {
-    const y = 1380 + index * 52;
-    text(event.time, 66, y, 28, 700);
-    text(event.label, 183, y, 28);
-    text(event.status, 870, y, 22, 700, event.warning ? "#8a5710" : "#187444");
-  });
-  const date = new Date().toLocaleDateString("ru-RU", { timeZone: "Europe/Samara" });
-  text(`Вымышленные данные  •  ${date}`, 66, 1607, 24, 500, "#5d6481");
-  const image = await canvasBlob(canvas, "image/jpeg", .94);
-  download(pdfFromJpeg(new Uint8Array(await image.arrayBuffer()), canvas.width, canvas.height), `report-${key}.pdf`);
-  notify("Отчёт сохранён в PDF");
-}
-
 async function runExport(control, action) {
   control.disabled = true;
   try { await action(); }
@@ -1041,7 +967,6 @@ const actionHandlers = {
   },
   "compare": openCompare,
   "save-map": control => runExport(control, saveMap),
-  "save-report": control => runExport(control, saveReport),
   "save-journal": saveJournal
 };
 
